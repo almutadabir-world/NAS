@@ -345,7 +345,9 @@ function question(i,tb){blur();
   const rec=st.r[qi]||(st.r[qi]={w:0,ok:false,c:''});const qt=QT[q.type];
   let h='<div class="card qcard'+(rec.ok||rec.c?'':' waitc')+'" id="qc" style="border-top-color:'+qt[1]+'"><div class="qhead"><span>السؤال '+ar(qi+1)+' من '+ar(s.q.length)+'</span><span class="qtype" style="background:'+qt[1]+'">'+qt[0]+'</span></div><div class="bar"><i style="width:'+(qi/s.q.length*100)+'%"></i></div>'+(rec.ok?'':confHtml(rec.c))+qBody(q,qi)+'<div id="fb"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="skip" '+(!rec.ok?'':'hidden')+'>'+(rec.w>=1?'التالي دون إجابة':'تخطّي ←')+'</button><button class="btn sec" id="prv" '+(qi>0?'':'hidden')+'>→ السابق</button></div></div>';
   tb.innerHTML=h;const qc=$('#qc');
-  $('#skip').onclick=()=>{st.q++;S.streak=0;save();question(i,tb);window.scrollTo(0,0);};
+  $('#skip').onclick=()=>{const n=s.q.length;let j=-1;for(let d=1;d<n;d++){const k=(qi+d)%n;if(!(st.r[k]&&st.r[k].ok)){j=k;break;}}
+    if(j<0){const fb=$('#fb');fb.innerHTML='<div class="fb bad"><b>ده آخر سؤال فاضل في المحطة</b><div style="margin-top:4px">جاوبي عليه عشان تخلّصي المحطة. لو غلطتي مرتين هتنكشف الإجابة والشرح.</div></div>';$('#skip').hidden=true;fb.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+    st.q=j;S.streak=0;save();question(i,tb);window.scrollTo(0,0);};
   $('#prv').onclick=()=>{st.q=Math.max(0,qi-1);save();question(i,tb);window.scrollTo(0,0);};
   const next=()=>{st.q++;if(st.q>=s.q.length&&s.q.every((x,k)=>st.r[k]&&st.r[k].ok))st.done=true;save();question(i,tb);window.scrollTo(0,0);};
   if(rec.ok){if(q.type==='tf'||q.type==='mcq'){const key=q.type==='tf'?q.ans:q.key;qc.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.k===key)o.classList.add('ok');});}else{const c=qc.querySelector('#chk');if(c)c.disabled=true;}
